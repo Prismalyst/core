@@ -5,7 +5,11 @@ import { PrismaExpression } from './prisma.types.js';
 
 type RuleAstType = 'callExpression' | 'newExpression';
 
-export type RuleOptions<T> = Readonly<T>;
+type GeneralRuleOptions = {
+  ignoredFiles: string[];
+};
+
+export type RuleOptions<T = Record<string, never>> = Readonly<GeneralRuleOptions> & Readonly<T>;
 
 export type DMMFType = Document;
 
