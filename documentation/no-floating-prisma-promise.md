@@ -8,7 +8,7 @@ prevent the intended operation from completing or leave failures unobserved.
 - **Methods:** [All registered Prisma methods](../README.md#core-behavior), when the call returns a
   promise-like value.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The parser identifies promise-like values by the presence of a `then` property. It treats a call as
 floating when its immediate parent is neither an `await` expression nor a `return` statement. The rule

@@ -7,6 +7,7 @@ helps keep the number of returned records under control.
 
 - **Methods:** `findMany`.
 - **Requires schema:** No.
+- **Shared option:** [`ignoredFiles`](../README.md#common-rule-options).
 - **Reports:** no argument, no `take`, an explicitly `undefined` `take`, or a numeric `take > max`.
 - **Allows:** resolved numbers equal to or below `max`, including zero and negative numbers.
 
@@ -22,7 +23,7 @@ whole call when there is no argument.
 Example core options, used below:
 
 ```ts
-const options = { max: 100 };
+const options = { ignoredFiles: [], max: 100 };
 ```
 
 The core supplies no default. Choose a positive maximum appropriate for the application.

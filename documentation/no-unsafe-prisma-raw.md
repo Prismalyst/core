@@ -7,7 +7,7 @@ the value parameterization provided by `Prisma.sql`.
 
 - **Methods:** `raw` on the recognized Prisma SQL helper.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule allows resolved strings, including empty strings and templates without substitutions. It
 reports interpolated templates, unresolved values, and other defined non-string values. The first

@@ -9,32 +9,31 @@ configured client avoids creating a new client for each request or service call.
 - **Requires schema:** No.
 - **Reports:** client creation inside functions, anonymous functions, arrow functions, and class
   methods, unless an exception applies.
-- **Allows:** module-scope construction, class constructors, ignored files, allowed function
-  declarations, and test files when enabled.
+- **Allows:** module-scope construction, class constructors, ignored files, and allowed function
+  declarations.
 
 The client construction expression is highlighted. The rule does not check constructor names itself;
 the caller must first identify the expression as Prisma-related.
 
 ## Options
 
-| Property                | Type       | Required | Meaning                                                            |
-| ----------------------- | ---------- | -------- | ------------------------------------------------------------------ |
-| `ignoredFiles`          | `string[]` | Yes      | Allow files whose path contains any listed string.                 |
+| Property                | Type       | Required | Meaning                                                             |
+| ----------------------- | ---------- | -------- | ------------------------------------------------------------------- |
+| `ignoredFiles`          | `string[]` | Yes      | Glob patterns for files that should be allowed.                     |
 | `allowedFunctionsNames` | `string[]` | Yes      | Allow enclosing function declarations with an exact matching name. |
-| `allowInTests`          | `boolean`  | Yes      | Allow paths containing `.test.` or `.spec.`.                       |
 
 Example core options, used below:
 
 ```ts
 const options = {
-  ignoredFiles: ['scripts/setup.ts'],
+  ignoredFiles: ['**/scripts/setup.ts'],
   allowedFunctionsNames: ['main', 'seed'],
-  allowInTests: true,
 };
 ```
 
-The core supplies no defaults. `ignoredFiles` uses case-sensitive substring matching, rather than
-globs or regular expressions. An ignored file is allowed even if `allowInTests` is `false`.
+The core supplies no defaults. `ignoredFiles` uses glob matching against normalized file paths; a
+pattern without a slash can match the same basename in any directory. Test files are not exempt
+unless they match one of the configured patterns.
 
 `allowedFunctionsNames` matches the nearest enclosing function declaration. It does not match prefixes
 such as `seedUsers` when only `seed` is listed. Variable names for arrow functions or function
@@ -76,14 +75,14 @@ function seed() {
 ```
 
 Construction inside a class constructor is also exempt. With the example options, construction in
-`users.test.ts`, `users.spec.ts`, or a path containing `scripts/setup.ts` is allowed.
+a path matching `**/scripts/setup.ts` is allowed.
 
 ## Limits
 
 The rule does not identify HTTP requests or count client instances. It applies to any function-like
-scope recognized by the parser. A directory named `tests` alone does not enable the test exemption;
-the path must contain `.test.` or `.spec.`. Constructor and file exemptions do not prove that client
-lifetime is managed correctly.
+scope recognized by the parser. Function-name exemptions apply only to named function declarations;
+arrow functions, function expressions, and class method names do not match `allowedFunctionsNames`.
+Constructor and file exemptions do not prove that client lifetime is managed correctly.
 
 ## References
 

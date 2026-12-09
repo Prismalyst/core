@@ -6,7 +6,7 @@ Require a nonempty `where` filter on `deleteMany` to help prevent accidental del
 
 - **Methods:** `deleteMany`.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule reports a missing argument, an argument without `where`, an explicitly `undefined` `where`,
 or an empty `where` object. A nonempty filter, including one with nested operators, is accepted.

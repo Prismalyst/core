@@ -7,7 +7,7 @@ pattern; use a bulk operation or fetch the needed records together where possibl
 
 - **Methods:** [All registered Prisma methods](../README.md#core-behavior).
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule reports a call when the parser marks it as being inside a loop. This includes `for`,
 `for...of`, `for...in`, `while`, and `do...while`, plus inline callbacks passed to methods named `map`,

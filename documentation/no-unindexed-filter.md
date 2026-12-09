@@ -8,7 +8,7 @@ identify filters that need a closer performance review.
 - **Methods:** [CRUD methods](../README.md#core-behavior). Aggregate methods such as `count` are not in
   the shipped registration.
 - **Requires schema:** Yes, including the DMMF `datamodel.indexes` metadata.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 For a nonempty object-valued `where`, the rule compares every top-level key against every index
 field for the exact model name. Primary-key, unique, and normal index entries can all supply matching
