@@ -49,6 +49,36 @@ describe('maxTake', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ take: 101 }',
+      '/project/scripts/shutdown.ts',
+    );
+    const result = maxTake(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ take: 101 }',
+      '/project/src/users.ts',
+    );
+    const result = maxTake(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'findFirst', expected: true },
     { method: 'findMany', expected: false },

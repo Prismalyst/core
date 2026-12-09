@@ -57,6 +57,36 @@ describe('noDeepOffsetPagination', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ skip: 1001 }',
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noDeepOffsetPagination(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ skip: 1001 }',
+      '/project/src/users.ts',
+    );
+    const result = noDeepOffsetPagination(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'findFirst', expected: true },
     { method: 'findMany', expected: false },

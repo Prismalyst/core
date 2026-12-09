@@ -71,6 +71,26 @@ describe('requireWhereUpdateMany', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('updateMany', 'User', '{}', '/project/scripts/shutdown.ts');
+    const result = requireWhereUpdateMany(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('updateMany', 'User', '{}', '/project/src/users.ts');
+    const result = requireWhereUpdateMany(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'customMethod', expected: true },
     { method: 'updateMany', expected: false },

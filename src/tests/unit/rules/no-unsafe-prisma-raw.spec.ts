@@ -69,4 +69,24 @@ describe('noUnsafePrismaRaw', () => {
 
     expect(result.isTriggered).toBe(false);
   });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('raw', null, 'query', '/project/scripts/shutdown.ts');
+    const result = noUnsafePrismaRaw(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('raw', null, 'query', '/project/src/users.ts');
+    const result = noUnsafePrismaRaw(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
 });

@@ -49,6 +49,41 @@ describe('warnCascadeDelete', () => {
     },
   );
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'delete',
+      'User',
+      deleteArgument,
+      '/project/scripts/shutdown.ts',
+    );
+    const result = warnCascadeDelete(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('delete', 'User', deleteArgument, '/project/src/users.ts');
+    const result = warnCascadeDelete(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'delete', expected: false },
     { method: 'deleteMany', expected: true },

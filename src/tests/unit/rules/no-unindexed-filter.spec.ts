@@ -65,6 +65,46 @@ describe('noUnindexedFilter', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      "{ where: { name: 'Alice' } }",
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noUnindexedFilter(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      "{ where: { name: 'Alice' } }",
+      '/project/src/users.ts',
+    );
+    const result = noUnindexedFilter(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'updateMany', expected: true },
     { method: 'findMany', expected: false },

@@ -171,6 +171,46 @@ describe('unstablePagination', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      "{ take: 10, orderBy: { createdAt: 'desc' } }",
+      '/project/scripts/shutdown.ts',
+    );
+    const result = unstablePagination(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      "{ take: 10, orderBy: { createdAt: 'desc' } }",
+      '/project/src/users.ts',
+    );
+    const result = unstablePagination(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it('highlights the inline orderBy property', () => {
     const expression = createExpression(
       'findMany',

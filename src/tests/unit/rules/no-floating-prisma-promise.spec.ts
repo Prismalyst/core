@@ -47,6 +47,28 @@ describe('noFloatingPrismaPromise', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.prismaContext.isFloatingPrismaPromise = true;
+    const result = noFloatingPrismaPromise(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.prismaContext.isFloatingPrismaPromise = true;
+    const result = noFloatingPrismaPromise(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'count', expected: true },
     { method: 'findMany', expected: false },

@@ -42,6 +42,36 @@ describe('noUnsafeRawSQL', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      "'SELECT 1'",
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noUnsafeRawSQL(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      "'SELECT 1'",
+      '/project/src/users.ts',
+    );
+    const result = noUnsafeRawSQL(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: '$queryRaw', argument: 'Prisma.sql`SELECT 1`', expected: true },
     { method: '$queryRawUnsafe', argument: "'SELECT 1'", expected: false },

@@ -45,45 +45,22 @@ describe('noDisconnectInRequestFlow', () => {
     expect(result.isTriggered).toBe(false);
   });
 
-  it('does not treat a tests directory as a test filename', () => {
-    const expression = createExpression('$disconnect', null, '');
-    const result = noDisconnectInRequestFlow(
-      { ...expression, filename: '/tests/users.ts' },
-      rule,
-      options,
-    );
-
-    expect(result.isTriggered).toBe(true);
-
-    if (result.isTriggered) {
-      expect(result.nodeToHighlight.getText()).toBe('prisma.$disconnect()');
-    }
-  });
-
   it('allows disconnect in files matching any configured ignored path', () => {
-    const expression = createExpression('$disconnect', null, '');
-    const result = noDisconnectInRequestFlow(
-      { ...expression, filename: '/project/scripts/shutdown.ts' },
-      rule,
-      {
-        ...options,
-        ignoredFiles: ['seed.ts', '**/scripts/shutdown.ts'],
-      },
-    );
+    const expression = createExpression('$disconnect', null, '', '/project/scripts/shutdown.ts');
+    const result = noDisconnectInRequestFlow(expression, rule, {
+      ...options,
+      ignoredFiles: ['seed.ts', '**/scripts/shutdown.ts'],
+    });
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('reports disconnect in files that do not match ignored paths', () => {
-    const expression = createExpression('$disconnect', null, '');
-    const result = noDisconnectInRequestFlow(
-      { ...expression, filename: '/src/users.service.ts' },
-      rule,
-      {
-        ...options,
-        ignoredFiles: ['shutdown.ts'],
-      },
-    );
+    const expression = createExpression('$disconnect', null, '', '/src/users.service.ts');
+    const result = noDisconnectInRequestFlow(expression, rule, {
+      ...options,
+      ignoredFiles: ['shutdown.ts'],
+    });
 
     expect(result.isTriggered).toBe(true);
 

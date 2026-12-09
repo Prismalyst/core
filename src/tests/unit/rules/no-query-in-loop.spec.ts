@@ -41,6 +41,28 @@ describe('noQueryInLoop', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.expressionContext.isExpressionInsideLoop = true;
+    const result = noQueryInLoop(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.expressionContext.isExpressionInsideLoop = true;
+    const result = noQueryInLoop(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'count', expected: true },
     { method: 'findMany', expected: false },

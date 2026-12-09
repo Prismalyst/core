@@ -32,6 +32,36 @@ describe('noDynamicRawQuery', () => {
     },
   );
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      '`SELECT ${id}`',
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noDynamicRawQuery(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      '`SELECT ${id}`',
+      '/project/src/users.ts',
+    );
+    const result = noDynamicRawQuery(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { name: 'a static SQL string', query: "'SELECT * FROM users'" },
     { name: 'a static SQL template', query: '`SELECT * FROM users`' },

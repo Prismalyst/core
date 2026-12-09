@@ -51,6 +51,32 @@ describe('noRootClientInTransaction', () => {
     expect(result.isTriggered).toBe(false);
   });
 
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.prismaContext.isExpressionInsideTransaction = true;
+    expression.prismaContext.transactionType = 'interactive';
+    expression.prismaContext.clientType = 'prisma';
+    const result = noRootClientInTransaction(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.prismaContext.isExpressionInsideTransaction = true;
+    expression.prismaContext.transactionType = 'interactive';
+    expression.prismaContext.clientType = 'prisma';
+    const result = noRootClientInTransaction(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
+
   it.each([
     { method: 'count', expected: true },
     { method: 'findMany', expected: false },
