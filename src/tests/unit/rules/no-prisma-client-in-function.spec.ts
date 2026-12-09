@@ -95,7 +95,7 @@ describe('noPrismaClientInFunction', () => {
     const expression = createPrismaClientExpression(
       'function seed() { return new PrismaClient(); }',
     );
-    
+
     const result = noPrismaClientInFunction(expression, rule, {
       ...options,
       allowedFunctionsNames: [],
@@ -135,7 +135,7 @@ describe('noPrismaClientInFunction', () => {
     const expression = createPrismaClientExpression(source, '/project/scripts/setup.ts');
     const result = noPrismaClientInFunction(expression, rule, {
       ...options,
-      ignoredFiles: ['seed.ts', 'scripts/setup.ts'],
+      ignoredFiles: ['seed.ts', '**/scripts/setup.ts'],
     });
 
     expect(result.isTriggered).toBe(false);

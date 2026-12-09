@@ -94,7 +94,7 @@ describe('noDisconnectInRequestFlow', () => {
       rule,
       {
         ...options,
-        ignoredFiles: ['seed.ts', 'scripts/shutdown.ts'],
+        ignoredFiles: ['seed.ts', '**/scripts/shutdown.ts'],
       },
     );
 
