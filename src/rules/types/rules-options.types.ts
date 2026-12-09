@@ -2,10 +2,11 @@ import { Rule, RuleOptions } from '../../types/rule.eslint.types.js';
 
 import { MaxTakeOptions } from '../list/max-take.js';
 import { NoDeepOffsetPaginationOptions } from '../list/no-deep-offset-pagination.js';
-import { NoDisconnectInRequestFlowOptions } from '../list/no-disconnect-in-request-flow.js';
+import '../list/no-disconnect-in-request-flow.js';
 import { NoPrismaClientInFunctionOptions } from '../list/no-prisma-client-in-function.js';
 
 type RulesWithOptions = {
+  // Rules with only general options
   'no-unsafe-raw-sql': RuleOptions;
   'no-dynamic-raw-query': RuleOptions;
   'no-unsafe-prisma-raw': RuleOptions;
@@ -18,10 +19,12 @@ type RulesWithOptions = {
   'unstable-pagination': RuleOptions;
   'warn-cascade-delete': RuleOptions;
   'limit-relation-loading': RuleOptions;
+  'no-disconnect-in-request-flow': RuleOptions;
+
+  // Rules with additional options
   'max-take': RuleOptions<MaxTakeOptions>;
   'no-deep-offset-pagination': RuleOptions<NoDeepOffsetPaginationOptions>;
   'no-prisma-client-in-function': RuleOptions<NoPrismaClientInFunctionOptions>;
-  'no-disconnect-in-request-flow': RuleOptions<NoDisconnectInRequestFlowOptions>;
 };
 
 export type OptionsByRuleName = Readonly<RulesWithOptions>;
