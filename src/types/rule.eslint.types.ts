@@ -9,7 +9,7 @@ type GeneralRuleOptions = {
   ignoredFiles: string[];
 };
 
-export type RuleOptions<T = Record<string, never>> = Readonly<GeneralRuleOptions> & Readonly<T>;
+export type RuleOptions<T = unknown> = Readonly<GeneralRuleOptions> & Readonly<T>;
 
 export type DMMFType = Document;
 
