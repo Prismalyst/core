@@ -7,14 +7,11 @@ import type {
 
 import { isExpressionInAllowedFunction } from '../utils/is-expression-in-allowed-function.js';
 import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
-import { isExpressionInTestFile } from '../utils/is-expression-in-test-file.js';
 import { isExpressionInsideConstructor } from '../utils/is-expression-inside-constructor.js';
 import { isExpressionInsideFunctionLike } from '../utils/is-expression-inside-function-like.js';
 
 export type NoPrismaClientInFunctionOptions = {
-  ignoredFiles: string[];
   allowedFunctionsNames: string[];
-  allowInTests: boolean;
 };
 
 export function noPrismaClientInFunction(
@@ -27,7 +24,6 @@ export function noPrismaClientInFunction(
 
   const ignoredFiles = options.ignoredFiles;
   const allowedFunctionsNames = options.allowedFunctionsNames;
-  const allowInTests = options.allowInTests;
 
   const { expressionContext, filename } = expression;
 
@@ -38,13 +34,11 @@ export function noPrismaClientInFunction(
     expressionContext,
     allowedFunctionsNames,
   );
-  const isInTestFile = isExpressionInTestFile(filename);
 
   if (!isInsideFunctionLike) return { isTriggered: false };
   if (isInsideConstructor) return { isTriggered: false };
   if (isInIgnoredFile) return { isTriggered: false };
   if (isInAllowedFunction) return { isTriggered: false };
-  if (allowInTests && isInTestFile) return { isTriggered: false };
 
   return { isTriggered: true, nodeToHighlight: expression.node };
 }

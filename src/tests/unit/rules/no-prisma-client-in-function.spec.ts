@@ -155,33 +155,6 @@ describe('noPrismaClientInFunction', () => {
     }
   });
 
-  it.each(['/src/users.test.ts', '/src/users.spec.ts'])(
-    'allows client creation in %s when allowInTests is enabled',
-    (filename) => {
-      const expression = createPrismaClientExpression(source, filename);
-      const result = noPrismaClientInFunction(expression, rule, options);
-
-      expect(result.isTriggered).toBe(false);
-    },
-  );
-
-  it.each(['/src/users.test.ts', '/src/users.spec.ts'])(
-    'reports client creation in %s when allowInTests is disabled',
-    (filename) => {
-      const expression = createPrismaClientExpression(source, filename);
-      const result = noPrismaClientInFunction(expression, rule, {
-        ...options,
-        allowInTests: false,
-      });
-
-      expect(result.isTriggered).toBe(true);
-
-      if (result.isTriggered) {
-        expect(result.nodeToHighlight.getText()).toBe('new PrismaClient()');
-      }
-    },
-  );
-
   it('does not treat a tests directory as a test filename', () => {
     const expression = createPrismaClientExpression(source, '/tests/users.ts');
     const result = noPrismaClientInFunction(expression, rule, options);
@@ -191,16 +164,5 @@ describe('noPrismaClientInFunction', () => {
     if (result.isTriggered) {
       expect(result.nodeToHighlight.getText()).toBe('new PrismaClient()');
     }
-  });
-
-  it('allows client creation in ignored test files even when allowInTests is disabled', () => {
-    const expression = createPrismaClientExpression(source, '/src/users.spec.ts');
-    const result = noPrismaClientInFunction(expression, rule, {
-      ...options,
-      ignoredFiles: ['users.spec.ts'],
-      allowInTests: false,
-    });
-
-    expect(result.isTriggered).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
-const options = { ignoredFiles: [], allowInTests: true };
+const options = { ignoredFiles: [] };
 
 describe('noDisconnectInRequestFlow', () => {
   it('reports disconnect in an application file', () => {
@@ -44,33 +44,6 @@ describe('noDisconnectInRequestFlow', () => {
 
     expect(result.isTriggered).toBe(false);
   });
-
-  it.each(['/src/users.test.ts', '/src/users.spec.ts'])(
-    'allows disconnect in %s when allowInTests is enabled',
-    (filename) => {
-      const expression = createExpression('$disconnect', null, '');
-      const result = noDisconnectInRequestFlow({ ...expression, filename }, rule, options);
-
-      expect(result.isTriggered).toBe(false);
-    },
-  );
-
-  it.each(['/src/users.test.ts', '/src/users.spec.ts'])(
-    'reports disconnect in %s when allowInTests is disabled',
-    (filename) => {
-      const expression = createExpression('$disconnect', null, '');
-      const result = noDisconnectInRequestFlow({ ...expression, filename }, rule, {
-        ...options,
-        allowInTests: false,
-      });
-
-      expect(result.isTriggered).toBe(true);
-
-      if (result.isTriggered) {
-        expect(result.nodeToHighlight.getText()).toBe('prisma.$disconnect()');
-      }
-    },
-  );
 
   it('does not treat a tests directory as a test filename', () => {
     const expression = createExpression('$disconnect', null, '');
@@ -117,20 +90,6 @@ describe('noDisconnectInRequestFlow', () => {
     if (result.isTriggered) {
       expect(result.nodeToHighlight.getText()).toBe('prisma.$disconnect()');
     }
-  });
-
-  it('allows disconnect in ignored test files even when allowInTests is disabled', () => {
-    const expression = createExpression('$disconnect', null, '');
-    const result = noDisconnectInRequestFlow(
-      { ...expression, filename: '/src/users.spec.ts' },
-      rule,
-      {
-        ignoredFiles: ['users.spec.ts'],
-        allowInTests: false,
-      },
-    );
-
-    expect(result.isTriggered).toBe(false);
   });
 
   it.each([
