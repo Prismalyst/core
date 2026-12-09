@@ -12,16 +12,18 @@ export function convertToPrismaExpression(
 ): PrismaExpression {
   const method = defineMethod(node, nodeUtils);
 
-  const { line: startLine, character: startCharacter } = node
-    .getSourceFile()
-    .getLineAndCharacterOfPosition(node.getStart());
+  const sourceFile = node.getSourceFile();
 
-  const { line: endLine, character: endCharacter } = node
-    .getSourceFile()
-    .getLineAndCharacterOfPosition(node.getEnd());
+  const { line: startLine, character: startCharacter } = sourceFile.getLineAndCharacterOfPosition(
+    node.getStart(),
+  );
+
+  const { line: endLine, character: endCharacter } = sourceFile.getLineAndCharacterOfPosition(
+    node.getEnd(),
+  );
 
   const nodeLength = node.getWidth();
-  const filename = node.getSourceFile().fileName;
+  const filename = sourceFile.fileName;
 
   const args = node.arguments ?? [];
 
