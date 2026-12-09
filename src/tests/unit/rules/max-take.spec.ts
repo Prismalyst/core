@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [], max: 100 };
+
 describe('maxTake', () => {
   it.each([
     { take: 0, max: 100, expected: false },
@@ -24,7 +26,7 @@ describe('maxTake', () => {
     { take: 101, max: 200, expected: false },
   ])('returns isTriggered=$expected for take=$take with max=$max', ({ take, max, expected }) => {
     const expression = createExpression('findMany', 'User', `{ take: ${take} }`);
-    const result = maxTake(expression, rule, { max });
+    const result = maxTake(expression, rule, { ...options, max });
 
     expect(result.isTriggered).toBe(expected);
 
@@ -35,14 +37,14 @@ describe('maxTake', () => {
 
   it('ignores methods outside the rule even when take exceeds the maximum', () => {
     const expression = createExpression('findFirst', 'User', '{ take: 101 }');
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores methods outside the rule when arguments are missing', () => {
     const expression = createExpression('count', 'User', '');
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
@@ -53,7 +55,7 @@ describe('maxTake', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['findFirst'] };
     const expression = createExpression(method, 'User', '{ take: 101 }');
-    const result = maxTake(expression, customRule, { max: 100 });
+    const result = maxTake(expression, customRule, { ...options });
 
     expect(result.isTriggered).toBe(expected);
 
@@ -64,7 +66,7 @@ describe('maxTake', () => {
 
   it('reports a query without arguments', () => {
     const expression = createExpression('findMany', 'User', '');
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(true);
 
@@ -75,7 +77,7 @@ describe('maxTake', () => {
 
   it('reports an explicitly undefined query argument', () => {
     const expression = createExpression('findMany', 'User', 'undefined');
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(true);
 
@@ -98,7 +100,7 @@ describe('maxTake', () => {
     },
   ])('reports an unbounded query with $name', ({ argument, highlightedText }) => {
     const expression = createExpression('findMany', 'User', argument);
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(true);
 
@@ -109,7 +111,7 @@ describe('maxTake', () => {
 
   it('ignores a non-number take value', () => {
     const expression = createExpression('findMany', 'User', '{ take: {} }');
-    const result = maxTake(expression, rule, { max: 100 });
+    const result = maxTake(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });

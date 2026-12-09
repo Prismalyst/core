@@ -13,12 +13,14 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noUnsafePrismaRaw', () => {
   it.each(["'SELECT 1'", "''", '`SELECT 1`'])(
     'allows the static string %s in Prisma.raw',
     (argument) => {
       const expression = createExpression('raw', null, argument);
-      const result = noUnsafePrismaRaw(expression, rule);
+      const result = noUnsafePrismaRaw(expression, rule, options);
 
       expect(result.isTriggered).toBe(false);
     },
@@ -28,7 +30,7 @@ describe('noUnsafePrismaRaw', () => {
     const query = '`SELECT * FROM users WHERE id = ${id}`';
 
     const expression = createExpression('raw', null, query);
-    const result = noUnsafePrismaRaw(expression, rule);
+    const result = noUnsafePrismaRaw(expression, rule, options);
 
     expect(result.isTriggered).toBe(true);
 
@@ -42,7 +44,7 @@ describe('noUnsafePrismaRaw', () => {
     { name: 'a non-string object', argument: '{}' },
   ])('reports $name in Prisma.raw', ({ argument }) => {
     const expression = createExpression('raw', null, argument);
-    const result = noUnsafePrismaRaw(expression, rule);
+    const result = noUnsafePrismaRaw(expression, rule, options);
 
     expect(result.isTriggered).toBe(true);
 
@@ -56,14 +58,14 @@ describe('noUnsafePrismaRaw', () => {
     { name: 'an undefined argument', argument: 'undefined' },
   ])('ignores Prisma.raw calls with $name', ({ argument }) => {
     const expression = createExpression('raw', null, argument);
-    const result = noUnsafePrismaRaw(expression, rule);
+    const result = noUnsafePrismaRaw(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores methods outside the rule', () => {
     const expression = createExpression('findMany', 'User', '{}');
-    const result = noUnsafePrismaRaw(expression, rule);
+    const result = noUnsafePrismaRaw(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });

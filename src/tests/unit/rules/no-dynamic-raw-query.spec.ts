@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noDynamicRawQuery', () => {
   it.each(['$queryRawUnsafe', '$executeRawUnsafe'])(
     'reports interpolated SQL passed to %s',
@@ -20,7 +22,7 @@ describe('noDynamicRawQuery', () => {
       const query = '`SELECT * FROM users WHERE id = ${id}`';
 
       const expression = createExpression(method, null, query);
-      const result = noDynamicRawQuery(expression, rule);
+      const result = noDynamicRawQuery(expression, rule, options);
 
       expect(result.isTriggered).toBe(true);
 
@@ -39,7 +41,7 @@ describe('noDynamicRawQuery', () => {
     { name: 'a null argument', query: 'null' },
   ])('allows $name', ({ query }) => {
     const expression = createExpression('$queryRawUnsafe', null, query);
-    const result = noDynamicRawQuery(expression, rule);
+    const result = noDynamicRawQuery(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -50,7 +52,7 @@ describe('noDynamicRawQuery', () => {
       const query = '`SELECT * FROM users WHERE id = ${id}`';
 
       const expression = createExpression(method, null, query);
-      const result = noDynamicRawQuery(expression, rule);
+      const result = noDynamicRawQuery(expression, rule, options);
 
       expect(result.isTriggered).toBe(false);
     },
@@ -60,7 +62,7 @@ describe('noDynamicRawQuery', () => {
     const query = "'SELECT $1', `user-${id}`";
 
     const expression = createExpression('$queryRawUnsafe', null, query);
-    const result = noDynamicRawQuery(expression, rule);
+    const result = noDynamicRawQuery(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -73,7 +75,7 @@ describe('noDynamicRawQuery', () => {
     const query = '`SELECT * FROM users WHERE id = ${id}`';
 
     const expression = createExpression(method, null, query);
-    const result = noDynamicRawQuery(expression, customRule);
+    const result = noDynamicRawQuery(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

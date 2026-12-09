@@ -16,7 +16,6 @@ const rule: RuleWithoutFunction = {
 const options = {
   ignoredFiles: [],
   allowedFunctionsNames: ['main', 'seed'],
-  allowInTests: true,
 };
 
 const source = 'function getUsers() { return new PrismaClient(); }';

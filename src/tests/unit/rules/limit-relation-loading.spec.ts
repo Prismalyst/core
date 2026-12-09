@@ -17,6 +17,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: true,
 };
 
+const options = { ignoredFiles: [] };
+
 const userModel = createModel('User', [
   createField('name'),
   { ...createField('tags'), isList: true },
@@ -58,7 +60,7 @@ describe('limitRelationLoading', () => {
       'User',
       `{ ${selection}: { posts: ${value} } }`,
     );
-    const result = limitRelationLoading(expression, rule, {}, dmmf);
+    const result = limitRelationLoading(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -70,12 +72,12 @@ describe('limitRelationLoading', () => {
   it.each(rule.methods)('reports an unbounded relation for %s', (method) => {
     const expression = createExpression(method, 'User', '{ include: { posts: true } }');
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf).isTriggered).toBe(true);
+    expect(limitRelationLoading(expression, rule, options, dmmf).isTriggered).toBe(true);
   });
 
   it.each(['count', 'aggregate', '$queryRaw'])('ignores the unsupported method %s', (method) => {
     const expression = createExpression(method, 'User', '{ include: { posts: true } }');
-    const result = limitRelationLoading(expression, rule, {}, dmmf);
+    const result = limitRelationLoading(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -86,7 +88,7 @@ describe('limitRelationLoading', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['findUnique'] };
     const expression = createExpression(method, 'User', '{ include: { posts: true } }');
-    const result = limitRelationLoading(expression, customRule, {}, dmmf);
+    const result = limitRelationLoading(expression, customRule, options, dmmf);
 
     expect(result.isTriggered).toBe(expected);
 
@@ -102,7 +104,7 @@ describe('limitRelationLoading', () => {
       `{ include: { posts: { take: ${take} } } }`,
     );
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, dmmf)).toEqual({ isTriggered: false });
   });
 
   it.each(['include', 'select'])('reports take: undefined in %s', (selection) => {
@@ -111,7 +113,7 @@ describe('limitRelationLoading', () => {
       'User',
       `{ ${selection}: { posts: { take: undefined } } }`,
     );
-    const result = limitRelationLoading(expression, rule, {}, dmmf);
+    const result = limitRelationLoading(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -127,7 +129,7 @@ describe('limitRelationLoading', () => {
       '{ take: 20, include: { posts: true } }',
     );
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf).isTriggered).toBe(true);
+    expect(limitRelationLoading(expression, rule, options, dmmf).isTriggered).toBe(true);
   });
 
   it('allows top-level pagination with a separately limited relation', () => {
@@ -141,7 +143,7 @@ describe('limitRelationLoading', () => {
       createModel('Paste'),
     ]);
 
-    expect(limitRelationLoading(expression, rule, {}, schema)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, schema)).toEqual({ isTriggered: false });
   });
 
   it.each([
@@ -165,7 +167,7 @@ describe('limitRelationLoading', () => {
   ])('ignores $name', ({ argument }) => {
     const expression = createExpression('findMany', 'User', argument);
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, dmmf)).toEqual({ isTriggered: false });
   });
 
   it.each([null, 'MissingModel', 'user'])(
@@ -173,14 +175,14 @@ describe('limitRelationLoading', () => {
     (model) => {
       const expression = createExpression('findMany', model, '{ include: { posts: true } }');
 
-      expect(limitRelationLoading(expression, rule, {}, dmmf)).toEqual({ isTriggered: false });
+      expect(limitRelationLoading(expression, rule, options, dmmf)).toEqual({ isTriggered: false });
     },
   );
 
   it('ignores an empty schema', () => {
     const expression = createExpression('findMany', 'User', '{ include: { posts: true } }');
 
-    expect(limitRelationLoading(expression, rule, {}, createSchema([]))).toEqual({
+    expect(limitRelationLoading(expression, rule, options, createSchema([]))).toEqual({
       isTriggered: false,
     });
   });
@@ -198,7 +200,7 @@ describe('limitRelationLoading', () => {
       },
     };
 
-    expect(limitRelationLoading(expression, rule, {}, schema)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, schema)).toEqual({ isTriggered: false });
   });
 
   it.each([
@@ -207,13 +209,13 @@ describe('limitRelationLoading', () => {
   ])('allows a $name relation without take', ({ model, field }) => {
     const expression = createExpression('findMany', model, `{ include: { ${field}: true } }`);
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, dmmf)).toEqual({ isTriggered: false });
   });
 
   it('reports an unbounded many-to-many relation', () => {
     const expression = createExpression('findMany', 'User', '{ include: { roles: true } }');
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf).isTriggered).toBe(true);
+    expect(limitRelationLoading(expression, rule, options, dmmf).isTriggered).toBe(true);
   });
 
   it.each([
@@ -229,7 +231,7 @@ describe('limitRelationLoading', () => {
         'User',
         `{ ${parentSelection}: { posts: { take: 10, ${childSelection}: { comments: true } } } }`,
       );
-      const result = limitRelationLoading(expression, rule, {}, dmmf);
+      const result = limitRelationLoading(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(true);
 
@@ -248,7 +250,7 @@ describe('limitRelationLoading', () => {
   ])('allows nested selections without an unbounded list: %s', (argument) => {
     const expression = createExpression('findMany', 'User', argument);
 
-    expect(limitRelationLoading(expression, rule, {}, dmmf)).toEqual({ isTriggered: false });
+    expect(limitRelationLoading(expression, rule, options, dmmf)).toEqual({ isTriggered: false });
   });
 
   it('preserves the violating node through multiple single-record relations', () => {
@@ -257,7 +259,7 @@ describe('limitRelationLoading', () => {
       'User',
       '{ include: { profile: { include: { user: { select: { posts: true } } } } } }',
     );
-    const result = limitRelationLoading(expression, rule, {}, dmmf);
+    const result = limitRelationLoading(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -272,7 +274,7 @@ describe('limitRelationLoading', () => {
       'User',
       '{ include: { posts: { take: 10 }, roles: true } }',
     );
-    const result = limitRelationLoading(expression, rule, {}, dmmf);
+    const result = limitRelationLoading(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -293,7 +295,7 @@ describe('limitRelationLoading', () => {
     const schema = createSchema([
       createModel('User', [createRelation('friends', 'User', { isList: true })]),
     ]);
-    const result = limitRelationLoading(expression, rule, {}, schema);
+    const result = limitRelationLoading(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(expected);
 

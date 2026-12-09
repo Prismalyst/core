@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('requireWhereDeleteMany', () => {
   it.each([
     { name: 'no arguments', argument: '', highlight: 'prisma.user.deleteMany()' },
@@ -29,7 +31,7 @@ describe('requireWhereDeleteMany', () => {
     { name: 'an empty where', argument: '{ where: {} }', highlight: '{}' },
   ])('reports deleteMany with $name', ({ argument, highlight }) => {
     const expression = createExpression('deleteMany', 'User', argument);
-    const result = requireWhereDeleteMany(expression, rule);
+    const result = requireWhereDeleteMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(true);
 
@@ -46,14 +48,14 @@ describe('requireWhereDeleteMany', () => {
     { name: 'a non-object where', argument: '{ where: 42 }' },
   ])('does not warn for deleteMany with $name', ({ argument }) => {
     const expression = createExpression('deleteMany', 'User', argument);
-    const result = requireWhereDeleteMany(expression, rule);
+    const result = requireWhereDeleteMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores methods outside the rule even without where', () => {
     const expression = createExpression('findMany', 'User', '{}');
-    const result = requireWhereDeleteMany(expression, rule);
+    const result = requireWhereDeleteMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -64,7 +66,7 @@ describe('requireWhereDeleteMany', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['customMethod'] };
     const expression = createExpression(method, 'User', '{}');
-    const result = requireWhereDeleteMany(expression, customRule);
+    const result = requireWhereDeleteMany(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

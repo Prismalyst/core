@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('requireWhereUpdateMany', () => {
   it.each([
     { name: 'an empty options object', argument: '{}', highlight: '{}' },
@@ -33,7 +35,7 @@ describe('requireWhereUpdateMany', () => {
     },
   ])('reports updateMany with $name', ({ argument, highlight }) => {
     const expression = createExpression('updateMany', 'User', argument);
-    const result = requireWhereUpdateMany(expression, rule);
+    const result = requireWhereUpdateMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(true);
 
@@ -57,14 +59,14 @@ describe('requireWhereUpdateMany', () => {
     { name: 'a non-object where', argument: '{ data: { active: true }, where: 42 }' },
   ])('does not warn for updateMany with $name', ({ argument }) => {
     const expression = createExpression('updateMany', 'User', argument);
-    const result = requireWhereUpdateMany(expression, rule);
+    const result = requireWhereUpdateMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores methods outside the rule even without where', () => {
     const expression = createExpression('findMany', 'User', '{}');
-    const result = requireWhereUpdateMany(expression, rule);
+    const result = requireWhereUpdateMany(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -75,7 +77,7 @@ describe('requireWhereUpdateMany', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['customMethod'] };
     const expression = createExpression(method, 'User', '{}');
-    const result = requireWhereUpdateMany(expression, customRule);
+    const result = requireWhereUpdateMany(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

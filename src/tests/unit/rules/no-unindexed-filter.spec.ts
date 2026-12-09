@@ -15,6 +15,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: true,
 };
 
+const options = { ignoredFiles: [] };
+
 const dmmf = createDmmf([
   createIndex(['id'], 'User', 'id'),
   createIndex(['email'], 'User', 'unique'),
@@ -40,14 +42,14 @@ describe('noUnindexedFilter', () => {
     { name: 'an empty where', argument: '{ where: {} }' },
   ])('ignores a query with $name', ({ argument }) => {
     const expression = createExpression('findMany', 'User', argument);
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it.each(rule.methods)('reports an unindexed filter for the configured method %s', (method) => {
     const expression = createExpression(method, 'User', "{ where: { name: 'Alice' } }");
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -58,7 +60,7 @@ describe('noUnindexedFilter', () => {
 
   it('ignores methods outside the rule even when the filter is unindexed', () => {
     const expression = createExpression('updateMany', 'User', "{ where: { name: 'Alice' } }");
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -69,7 +71,7 @@ describe('noUnindexedFilter', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['updateMany'] };
     const expression = createExpression(method, 'User', "{ where: { name: 'Alice' } }");
-    const result = noUnindexedFilter(expression, customRule, {}, dmmf);
+    const result = noUnindexedFilter(expression, customRule, options, dmmf);
 
     expect(result.isTriggered).toBe(expected);
 
@@ -93,7 +95,7 @@ describe('noUnindexedFilter', () => {
     },
   ])('allows a filter covered by $name', ({ where }) => {
     const expression = createExpression('findMany', 'User', `{ where: ${where} }`);
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -110,7 +112,7 @@ describe('noUnindexedFilter', () => {
       'User',
       "{ where: { email: 'alice@example.com' } }",
     );
-    const result = noUnindexedFilter(expression, rule, {}, createDmmf(indexes));
+    const result = noUnindexedFilter(expression, rule, options, createDmmf(indexes));
 
     expect(result.isTriggered).toBe(true);
 
@@ -126,7 +128,7 @@ describe('noUnindexedFilter', () => {
       "{ where: { email: 'alice@example.com' } }",
     );
     const schema = createDmmf([createIndex(['email'], 'Post'), createIndex(['email'])]);
-    const result = noUnindexedFilter(expression, rule, {}, schema);
+    const result = noUnindexedFilter(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -138,7 +140,7 @@ describe('noUnindexedFilter', () => {
       "{ where: { email: 'alice@example.com', name: 'Alice' } }",
     );
     const schema = createDmmf([createIndex(['email']), createIndex(['email'], 'User', 'unique')]);
-    const result = noUnindexedFilter(expression, rule, {}, schema);
+    const result = noUnindexedFilter(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(true);
 
@@ -149,7 +151,7 @@ describe('noUnindexedFilter', () => {
 
   it('reports an unindexed filter when the model is unknown', () => {
     const expression = createExpression('findMany', null, '{ where: { id: 1 } }');
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -165,7 +167,7 @@ describe('noUnindexedFilter', () => {
       'User',
       `{ where: { ${operator}: [{ id: 1 }] } }`,
     );
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -180,7 +182,7 @@ describe('noUnindexedFilter', () => {
       'User',
       "{ where: { id: 1, name: 'Alice', status: 'ACTIVE' } }",
     );
-    const result = noUnindexedFilter(expression, rule, {}, dmmf);
+    const result = noUnindexedFilter(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 

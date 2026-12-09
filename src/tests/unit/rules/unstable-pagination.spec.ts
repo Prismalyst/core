@@ -16,6 +16,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: true,
 };
 
+const options = { ignoredFiles: [] };
+
 const dmmf = createSchema([
   {
     ...createModel('User'),
@@ -95,7 +97,7 @@ describe('unstablePagination', () => {
     },
   ])('returns isTriggered=$expected for $name', ({ orderBy, expected }) => {
     const expression = createExpression('findMany', 'User', `{ take: 10, orderBy: ${orderBy} }`);
-    const result = unstablePagination(expression, rule, {}, dmmf);
+    const result = unstablePagination(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(expected);
 
@@ -117,7 +119,7 @@ describe('unstablePagination', () => {
         'Membership',
         `{ take: 10, orderBy: ${orderBy} }`,
       );
-      const result = unstablePagination(expression, rule, {}, dmmf);
+      const result = unstablePagination(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(expected);
 
@@ -139,7 +141,7 @@ describe('unstablePagination', () => {
     '{ take: 10, orderBy: null }',
   ])('ignores a query outside the rule scope: %s', (argument) => {
     const expression = createExpression('findMany', 'User', argument);
-    const result = unstablePagination(expression, rule, {}, dmmf);
+    const result = unstablePagination(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -152,7 +154,7 @@ describe('unstablePagination', () => {
         model,
         "{ take: 10, orderBy: { createdAt: 'desc' } }",
       );
-      const result = unstablePagination(expression, rule, {}, dmmf);
+      const result = unstablePagination(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(false);
     },
@@ -164,7 +166,7 @@ describe('unstablePagination', () => {
       'User',
       "{ take: 10, orderBy: { createdAt: 'desc' } }",
     );
-    const result = unstablePagination(expression, rule, {}, dmmf);
+    const result = unstablePagination(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -175,7 +177,7 @@ describe('unstablePagination', () => {
       'User',
       "{ take: 10, orderBy: { createdAt: 'desc' } }",
     );
-    const result = unstablePagination(expression, rule, {}, dmmf);
+    const result = unstablePagination(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 

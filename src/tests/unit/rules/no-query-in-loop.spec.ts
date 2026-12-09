@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noQueryInLoop', () => {
   it.each([true, false])(
     'returns isTriggered=%s based on the loop context',
@@ -20,7 +22,7 @@ describe('noQueryInLoop', () => {
       const expression = createExpression('findMany', 'User', '');
       expression.expressionContext.isExpressionInsideLoop = isExpressionInsideLoop;
 
-      const result = noQueryInLoop(expression, rule);
+      const result = noQueryInLoop(expression, rule, options);
 
       expect(result.isTriggered).toBe(isExpressionInsideLoop);
 
@@ -34,7 +36,7 @@ describe('noQueryInLoop', () => {
     const expression = createExpression('findFirst', 'User', '');
     expression.expressionContext.isExpressionInsideLoop = true;
 
-    const result = noQueryInLoop(expression, rule);
+    const result = noQueryInLoop(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -47,7 +49,7 @@ describe('noQueryInLoop', () => {
     const expression = createExpression(method, 'User', '');
     expression.expressionContext.isExpressionInsideLoop = true;
 
-    const result = noQueryInLoop(expression, customRule);
+    const result = noQueryInLoop(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 
