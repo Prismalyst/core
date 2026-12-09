@@ -22,22 +22,25 @@ export function noPrismaClientInFunction(
   // We can guarantee that incoming expression is a prisma-generated class
   // So we don't need to check it directly with "rule.methods.includes(expression.method)"
 
-  const ignoredFiles = options.ignoredFiles;
-  const allowedFunctionsNames = options.allowedFunctionsNames;
-
   const { expressionContext, filename } = expression;
 
   const isInsideFunctionLike = isExpressionInsideFunctionLike(expressionContext);
-  const isInsideConstructor = isExpressionInsideConstructor(expressionContext);
-  const isInIgnoredFile = isExpressionInIgnoredFiles(filename, ignoredFiles);
-  const isInAllowedFunction = isExpressionInAllowedFunction(
-    expressionContext,
-    allowedFunctionsNames,
-  );
 
   if (!isInsideFunctionLike) return { isTriggered: false };
+
+  const isInsideConstructor = isExpressionInsideConstructor(expressionContext);
+
   if (isInsideConstructor) return { isTriggered: false };
+
+  const isInIgnoredFile = isExpressionInIgnoredFiles(filename, options.ignoredFiles);
+
   if (isInIgnoredFile) return { isTriggered: false };
+
+  const isInAllowedFunction = isExpressionInAllowedFunction(
+    expressionContext,
+    options.allowedFunctionsNames,
+  );
+
   if (isInAllowedFunction) return { isTriggered: false };
 
   return { isTriggered: true, nodeToHighlight: expression.node };

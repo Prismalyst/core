@@ -9,6 +9,7 @@ import {
   RuleWithoutFunction,
 } from '../../types/rule.eslint.types.js';
 
+import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
 import { isObject } from '../utils/is-object.js';
 
 import { getProperty } from '../../ast/utils/get-property.js';
@@ -62,9 +63,9 @@ function hasUnboundedRelation(
 }
 
 export function limitRelationLoading(
-  expression: Pick<PrismaExpression, 'node' | 'method' | 'args' | 'prismaContext'>,
+  expression: Pick<PrismaExpression, 'node' | 'filename' | 'method' | 'args' | 'prismaContext'>,
   rule: RuleWithoutFunction,
-  _options: RuleOptions<Record<PropertyKey, never>>,
+  options: RuleOptions,
   dmmf?: DMMFType,
 ): RuleReturnType {
   if (!dmmf) return { isTriggered: false };
@@ -72,6 +73,10 @@ export function limitRelationLoading(
   const isRuleMethod = rule.methods.includes(expression.method);
 
   if (!isRuleMethod) return { isTriggered: false };
+
+  const isInIgnoredFiles = isExpressionInIgnoredFiles(expression.filename, options.ignoredFiles);
+
+  if (isInIgnoredFiles) return { isTriggered: false };
 
   const firstArg = expression.args[0];
 

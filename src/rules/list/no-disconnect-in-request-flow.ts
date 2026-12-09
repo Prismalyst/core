@@ -16,9 +16,7 @@ export function noDisconnectInRequestFlow(
 
   if (!isRuleMethod) return { isTriggered: false };
 
-  const ignoredFiles = options.ignoredFiles;
-
-  const isInIgnoredFile = isExpressionInIgnoredFiles(expression.filename, ignoredFiles);
+  const isInIgnoredFile = isExpressionInIgnoredFiles(expression.filename, options.ignoredFiles);
 
   if (isInIgnoredFile) return { isTriggered: false };
 
