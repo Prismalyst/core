@@ -14,11 +14,15 @@ export function createExpression(
   method: string,
   model: string | null,
   argument: string,
-): Pick<PrismaExpression, 'node' | 'method' | 'args' | 'expressionContext' | 'prismaContext'> {
+  filename: string = 'query.ts',
+): Pick<
+  PrismaExpression,
+  'node' | 'filename' | 'method' | 'args' | 'expressionContext' | 'prismaContext'
+> {
   const delegate = model ? `.${model.charAt(0).toLowerCase()}${model.slice(1)}` : '';
 
   const sourceFile = TS.createSourceFile(
-    'query.ts',
+    filename,
     `prisma${delegate}.${method}(${argument});`,
     TS.ScriptTarget.Latest,
     true,
@@ -32,6 +36,7 @@ export function createExpression(
 
   return {
     node: call as PrismaExpressionExpression,
+    filename,
     method,
     args: call.arguments.map((arg) => parseValue(arg, checker)),
     expressionContext: {
