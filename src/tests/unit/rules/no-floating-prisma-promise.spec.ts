@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noFloatingPrismaPromise', () => {
   it.each([
     { floating: true, awaited: false, expected: true },
@@ -26,7 +28,7 @@ describe('noFloatingPrismaPromise', () => {
       expression.prismaContext.isFloatingPrismaPromise = floating;
       expression.expressionContext.isExpressionInsideAwaitExpression = awaited;
 
-      const result = noFloatingPrismaPromise(expression, rule);
+      const result = noFloatingPrismaPromise(expression, rule, options);
 
       expect(result.isTriggered).toBe(expected);
 
@@ -40,9 +42,31 @@ describe('noFloatingPrismaPromise', () => {
     const expression = createExpression('findFirst', 'User', '');
     expression.prismaContext.isFloatingPrismaPromise = true;
 
-    const result = noFloatingPrismaPromise(expression, rule);
+    const result = noFloatingPrismaPromise(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
+  });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.prismaContext.isFloatingPrismaPromise = true;
+    const result = noFloatingPrismaPromise(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.prismaContext.isFloatingPrismaPromise = true;
+    const result = noFloatingPrismaPromise(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
   });
 
   it.each([
@@ -53,7 +77,7 @@ describe('noFloatingPrismaPromise', () => {
     const expression = createExpression(method, 'User', '');
     expression.prismaContext.isFloatingPrismaPromise = true;
 
-    const result = noFloatingPrismaPromise(expression, customRule);
+    const result = noFloatingPrismaPromise(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

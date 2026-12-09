@@ -7,7 +7,7 @@ tie-breaker makes the ordering of records with otherwise equal sort values predi
 
 - **Methods:** [Read methods](../README.md#core-behavior).
 - **Requires schema:** Yes.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule checks queries with a defined `take` and a nonempty object or array of objects in `orderBy`.
 It gathers the top-level ordered fields and accepts an order containing at least one complete key:

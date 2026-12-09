@@ -16,17 +16,21 @@ const rule: RuleWithoutFunction = {
   requireSchema: true,
 };
 
+const options = { ignoredFiles: [] };
+
 const userModel = createModel('User');
 const postModel = createModel('Post', [
   createRelation('author', 'User', { relationOnDelete: 'Cascade' }),
 ]);
+
 const dmmf = createSchema([userModel, postModel]);
+
 const deleteArgument = '{ where: { id: 1 } }';
 
 describe('warnCascadeDelete', () => {
   it.each(['delete', 'deleteMany'])('reports an incoming cascade for %s', (method) => {
     const expression = createExpression(method, 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, dmmf);
+    const result = warnCascadeDelete(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(true);
 
@@ -39,11 +43,46 @@ describe('warnCascadeDelete', () => {
     'ignores the unsupported method %s even when cascade relations exist',
     (method) => {
       const expression = createExpression(method, 'User', deleteArgument);
-      const result = warnCascadeDelete(expression, rule, {}, dmmf);
+      const result = warnCascadeDelete(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(false);
     },
   );
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'delete',
+      'User',
+      deleteArgument,
+      '/project/scripts/shutdown.ts',
+    );
+    const result = warnCascadeDelete(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('delete', 'User', deleteArgument, '/project/src/users.ts');
+    const result = warnCascadeDelete(
+      expression,
+      rule,
+      {
+        ...options,
+        ignoredFiles: ['**/scripts/shutdown.ts'],
+      },
+      dmmf,
+    );
+
+    expect(result.isTriggered).toBe(true);
+  });
 
   it.each([
     { method: 'delete', expected: false },
@@ -51,7 +90,7 @@ describe('warnCascadeDelete', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['deleteMany'] };
     const expression = createExpression(method, 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, customRule, {}, dmmf);
+    const result = warnCascadeDelete(expression, customRule, options, dmmf);
 
     expect(result.isTriggered).toBe(expected);
 
@@ -64,7 +103,7 @@ describe('warnCascadeDelete', () => {
     'ignores a query without schema metadata for model %s',
     (model) => {
       const expression = createExpression('delete', model, deleteArgument);
-      const result = warnCascadeDelete(expression, rule, {}, dmmf);
+      const result = warnCascadeDelete(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(false);
     },
@@ -76,7 +115,7 @@ describe('warnCascadeDelete', () => {
   ])('ignores $name', ({ models }) => {
     const schema = createSchema(models);
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -84,33 +123,33 @@ describe('warnCascadeDelete', () => {
   it('allows deleting a model without dependent relations', () => {
     const schema = createSchema([userModel]);
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('does not treat deleting a child as deleting its parent', () => {
     const expression = createExpression('delete', 'Post', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, dmmf);
+    const result = warnCascadeDelete(expression, rule, options, dmmf);
 
     expect(result.isTriggered).toBe(false);
   });
 
   it.each([
-    { name: 'no explicit action', options: {} },
-    { name: 'Restrict', options: { relationOnDelete: 'Restrict' } },
-    { name: 'NoAction', options: { relationOnDelete: 'NoAction' } },
-    { name: 'SetNull', options: { relationOnDelete: 'SetNull', isRequired: false } },
-    { name: 'SetDefault', options: { relationOnDelete: 'SetDefault' } },
-    { name: 'only onUpdate: Cascade', options: { relationOnUpdate: 'Cascade' } },
-  ])('allows a relation with $name', ({ options }) => {
+    { name: 'no explicit action', relationOptions: {} },
+    { name: 'Restrict', relationOptions: { relationOnDelete: 'Restrict' } },
+    { name: 'NoAction', relationOptions: { relationOnDelete: 'NoAction' } },
+    { name: 'SetNull', relationOptions: { relationOnDelete: 'SetNull', isRequired: false } },
+    { name: 'SetDefault', relationOptions: { relationOnDelete: 'SetDefault' } },
+    { name: 'only onUpdate: Cascade', relationOptions: { relationOnUpdate: 'Cascade' } },
+  ])('allows a relation with $name', ({ relationOptions }) => {
     const schema = createSchema([
       userModel,
-      createModel('Post', [createRelation('author', 'User', options)]),
+      createModel('Post', [createRelation('author', 'User', relationOptions)]),
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -123,7 +162,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -140,7 +179,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(true);
 
@@ -158,7 +197,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(true);
 
@@ -185,7 +224,7 @@ describe('warnCascadeDelete', () => {
       ]);
 
       const expression = createExpression('delete', model, deleteArgument);
-      const result = warnCascadeDelete(expression, rule, {}, schema);
+      const result = warnCascadeDelete(expression, rule, options, schema);
 
       expect(result.isTriggered).toBe(expected);
 
@@ -208,7 +247,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(true);
 
@@ -223,7 +262,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(true);
 
@@ -246,7 +285,7 @@ describe('warnCascadeDelete', () => {
       ]);
 
       const expression = createExpression('delete', model, deleteArgument);
-      const result = warnCascadeDelete(expression, rule, {}, schema);
+      const result = warnCascadeDelete(expression, rule, options, schema);
 
       expect(result.isTriggered).toBe(expected);
 
@@ -264,7 +303,7 @@ describe('warnCascadeDelete', () => {
     ]);
 
     const expression = createExpression('delete', 'User', deleteArgument);
-    const result = warnCascadeDelete(expression, rule, {}, schema);
+    const result = warnCascadeDelete(expression, rule, options, schema);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -273,7 +312,7 @@ describe('warnCascadeDelete', () => {
     'reports a cascade regardless of the query argument: %j',
     (argument) => {
       const expression = createExpression('deleteMany', 'User', argument);
-      const result = warnCascadeDelete(expression, rule, {}, dmmf);
+      const result = warnCascadeDelete(expression, rule, options, dmmf);
 
       expect(result.isTriggered).toBe(true);
 

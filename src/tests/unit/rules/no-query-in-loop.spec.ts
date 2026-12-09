@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noQueryInLoop', () => {
   it.each([true, false])(
     'returns isTriggered=%s based on the loop context',
@@ -20,7 +22,7 @@ describe('noQueryInLoop', () => {
       const expression = createExpression('findMany', 'User', '');
       expression.expressionContext.isExpressionInsideLoop = isExpressionInsideLoop;
 
-      const result = noQueryInLoop(expression, rule);
+      const result = noQueryInLoop(expression, rule, options);
 
       expect(result.isTriggered).toBe(isExpressionInsideLoop);
 
@@ -34,9 +36,31 @@ describe('noQueryInLoop', () => {
     const expression = createExpression('findFirst', 'User', '');
     expression.expressionContext.isExpressionInsideLoop = true;
 
-    const result = noQueryInLoop(expression, rule);
+    const result = noQueryInLoop(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
+  });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.expressionContext.isExpressionInsideLoop = true;
+    const result = noQueryInLoop(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.expressionContext.isExpressionInsideLoop = true;
+    const result = noQueryInLoop(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
   });
 
   it.each([
@@ -47,7 +71,7 @@ describe('noQueryInLoop', () => {
     const expression = createExpression(method, 'User', '');
     expression.expressionContext.isExpressionInsideLoop = true;
 
-    const result = noQueryInLoop(expression, customRule);
+    const result = noQueryInLoop(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

@@ -7,6 +7,7 @@ pagination expensive; consider a cursor when navigating far into a result set.
 
 - **Methods:** `findMany`.
 - **Requires schema:** No.
+- **Shared option:** [`ignoredFiles`](../README.md#common-rule-options).
 - **Reports:** a numeric `skip < min` or `skip > max`.
 - **Allows:** both boundaries, values between them, missing arguments, and missing or `undefined`
   `skip` values.
@@ -23,7 +24,7 @@ The rule highlights the out-of-range value.
 Example core options, used below:
 
 ```ts
-const options = { min: -1000, max: 1000 };
+const options = { ignoredFiles: [], min: -1000, max: 1000 };
 ```
 
 The core supplies no defaults and does not check whether `min <= max`. These bounds describe the

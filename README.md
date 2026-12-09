@@ -21,7 +21,7 @@ contracts must be coordinated with the plugin.
 
 ## Development setup
 
-Use **Node.js 24** and **npm** to match [CI](.github/workflows/ci.yml). Run these commands from
+Use a Node.js version supported by the package dependencies and npm. Run these commands from
 `prismalyst-core`:
 
 ```sh
@@ -39,7 +39,7 @@ every Prisma generator or TypeScript version.
 
 ## Checks and commands
 
-Run the same checks as CI before submitting a change:
+Run the relevant checks before submitting a change:
 
 ```sh
 npm run lint
@@ -117,7 +117,7 @@ if (
   isPrismaExpression(node, program, astUtils)
 ) {
   const expression = convertToPrismaExpression(node, program, astUtils);
-  const result = rule.function(expression, rule, { max: 100 });
+  const result = rule.function(expression, rule, { ignoredFiles: [], max: 100 });
 
   if (result.isTriggered) {
     console.log(rule.name, result.nodeToHighlight.getText());
@@ -133,10 +133,27 @@ Rules return `{ isTriggered: false }` or `{ isTriggered: true, nodeToHighlight }
 reported TypeScript node into its own diagnostic. The core does not supply diagnostic messages or
 autofixes.
 
-Pass the complete option object as the third argument to a rule function, or `{}` for a rule without
-options. The core provides no option defaults or runtime validation. Schema-dependent rules accept
-Prisma's Data Model Meta Format (DMMF) document as the fourth argument and return no report when it is
-absent. Schema discovery and loading belong to the host integration.
+Pass the complete option object as the third argument to a rule function. Every rule requires
+`ignoredFiles`; rules with additional settings require those fields too. The core provides no option
+defaults or runtime validation. Schema-dependent rules accept Prisma's Data Model Meta Format (DMMF)
+document as the fourth argument and return no report when it is absent. Schema discovery and loading
+belong to the host integration.
+
+## Common rule options
+
+All rules require an `ignoredFiles: string[]` option. A file is ignored when its normalized path
+matches any pattern, using `minimatch` with `matchBase: true`. Paths are normalized to POSIX
+separators before matching. The core has no default, so pass an empty array when no files should be
+ignored.
+
+```ts
+const options = {
+  ignoredFiles: ['**/scripts/*.ts', 'seed.ts'],
+};
+```
+
+Patterns may use glob syntax. With `matchBase`, a pattern without a slash such as `seed.ts` can
+match a file with that basename in any directory. There is no automatic exemption for test files.
 
 ## Rules
 

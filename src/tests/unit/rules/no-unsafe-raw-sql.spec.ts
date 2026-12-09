@@ -13,12 +13,14 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noUnsafeRawSQL', () => {
   it.each(['$queryRawUnsafe', '$executeRawUnsafe'])(
     'reports calls to the configured unsafe SQL method %s',
     (method) => {
       const expression = createExpression(method, null, "'SELECT 1'");
-      const result = noUnsafeRawSQL(expression, rule);
+      const result = noUnsafeRawSQL(expression, rule, options);
 
       expect(result.isTriggered).toBe(true);
 
@@ -35,9 +37,39 @@ describe('noUnsafeRawSQL', () => {
     { method: 'raw', model: null, argument: "'SELECT 1'" },
   ])('ignores calls to the unconfigured method $method', ({ method, model, argument }) => {
     const expression = createExpression(method, model, argument);
-    const result = noUnsafeRawSQL(expression, rule);
+    const result = noUnsafeRawSQL(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
+  });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      "'SELECT 1'",
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noUnsafeRawSQL(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      "'SELECT 1'",
+      '/project/src/users.ts',
+    );
+    const result = noUnsafeRawSQL(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
   });
 
   it.each([
@@ -48,7 +80,7 @@ describe('noUnsafeRawSQL', () => {
     ({ method, argument, expected }) => {
       const customRule = { ...rule, methods: ['$queryRaw'] };
       const expression = createExpression(method, null, argument);
-      const result = noUnsafeRawSQL(expression, customRule);
+      const result = noUnsafeRawSQL(expression, customRule, options);
 
       expect(result.isTriggered).toBe(expected);
 

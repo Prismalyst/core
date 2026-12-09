@@ -7,14 +7,11 @@ import type {
 
 import { isExpressionInAllowedFunction } from '../utils/is-expression-in-allowed-function.js';
 import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
-import { isExpressionInTestFile } from '../utils/is-expression-in-test-file.js';
 import { isExpressionInsideConstructor } from '../utils/is-expression-inside-constructor.js';
 import { isExpressionInsideFunctionLike } from '../utils/is-expression-inside-function-like.js';
 
 export type NoPrismaClientInFunctionOptions = {
-  ignoredFiles: string[];
   allowedFunctionsNames: string[];
-  allowInTests: boolean;
 };
 
 export function noPrismaClientInFunction(
@@ -25,26 +22,26 @@ export function noPrismaClientInFunction(
   // We can guarantee that incoming expression is a prisma-generated class
   // So we don't need to check it directly with "rule.methods.includes(expression.method)"
 
-  const ignoredFiles = options.ignoredFiles;
-  const allowedFunctionsNames = options.allowedFunctionsNames;
-  const allowInTests = options.allowInTests;
-
   const { expressionContext, filename } = expression;
 
   const isInsideFunctionLike = isExpressionInsideFunctionLike(expressionContext);
-  const isInsideConstructor = isExpressionInsideConstructor(expressionContext);
-  const isInIgnoredFile = isExpressionInIgnoredFiles(filename, ignoredFiles);
-  const isInAllowedFunction = isExpressionInAllowedFunction(
-    expressionContext,
-    allowedFunctionsNames,
-  );
-  const isInTestFile = isExpressionInTestFile(filename);
 
   if (!isInsideFunctionLike) return { isTriggered: false };
+
+  const isInsideConstructor = isExpressionInsideConstructor(expressionContext);
+
   if (isInsideConstructor) return { isTriggered: false };
+
+  const isInIgnoredFile = isExpressionInIgnoredFiles(filename, options.ignoredFiles);
+
   if (isInIgnoredFile) return { isTriggered: false };
+
+  const isInAllowedFunction = isExpressionInAllowedFunction(
+    expressionContext,
+    options.allowedFunctionsNames,
+  );
+
   if (isInAllowedFunction) return { isTriggered: false };
-  if (allowInTests && isInTestFile) return { isTriggered: false };
 
   return { isTriggered: true, nodeToHighlight: expression.node };
 }

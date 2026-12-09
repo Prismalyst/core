@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noDynamicRawQuery', () => {
   it.each(['$queryRawUnsafe', '$executeRawUnsafe'])(
     'reports interpolated SQL passed to %s',
@@ -20,7 +22,7 @@ describe('noDynamicRawQuery', () => {
       const query = '`SELECT * FROM users WHERE id = ${id}`';
 
       const expression = createExpression(method, null, query);
-      const result = noDynamicRawQuery(expression, rule);
+      const result = noDynamicRawQuery(expression, rule, options);
 
       expect(result.isTriggered).toBe(true);
 
@@ -29,6 +31,36 @@ describe('noDynamicRawQuery', () => {
       }
     },
   );
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      '`SELECT ${id}`',
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noDynamicRawQuery(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      '$queryRawUnsafe',
+      null,
+      '`SELECT ${id}`',
+      '/project/src/users.ts',
+    );
+    const result = noDynamicRawQuery(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
+  });
 
   it.each([
     { name: 'a static SQL string', query: "'SELECT * FROM users'" },
@@ -39,7 +71,7 @@ describe('noDynamicRawQuery', () => {
     { name: 'a null argument', query: 'null' },
   ])('allows $name', ({ query }) => {
     const expression = createExpression('$queryRawUnsafe', null, query);
-    const result = noDynamicRawQuery(expression, rule);
+    const result = noDynamicRawQuery(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -50,7 +82,7 @@ describe('noDynamicRawQuery', () => {
       const query = '`SELECT * FROM users WHERE id = ${id}`';
 
       const expression = createExpression(method, null, query);
-      const result = noDynamicRawQuery(expression, rule);
+      const result = noDynamicRawQuery(expression, rule, options);
 
       expect(result.isTriggered).toBe(false);
     },
@@ -60,7 +92,7 @@ describe('noDynamicRawQuery', () => {
     const query = "'SELECT $1', `user-${id}`";
 
     const expression = createExpression('$queryRawUnsafe', null, query);
-    const result = noDynamicRawQuery(expression, rule);
+    const result = noDynamicRawQuery(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
   });
@@ -73,7 +105,7 @@ describe('noDynamicRawQuery', () => {
     const query = '`SELECT * FROM users WHERE id = ${id}`';
 
     const expression = createExpression(method, null, query);
-    const result = noDynamicRawQuery(expression, customRule);
+    const result = noDynamicRawQuery(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

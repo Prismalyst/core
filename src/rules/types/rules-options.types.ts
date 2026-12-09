@@ -1,35 +1,33 @@
-import { Rule } from '../../types/rule.eslint.types.js';
+import { Rule, RuleOptions } from '../../types/rule.eslint.types.js';
 
 import { MaxTakeOptions } from '../list/max-take.js';
 import { NoDeepOffsetPaginationOptions } from '../list/no-deep-offset-pagination.js';
-import { NoDisconnectInRequestFlowOptions } from '../list/no-disconnect-in-request-flow.js';
+import '../list/no-disconnect-in-request-flow.js';
 import { NoPrismaClientInFunctionOptions } from '../list/no-prisma-client-in-function.js';
 
-type NoOptions = Record<PropertyKey, never>;
-
-type RulesWithoutOptions = {
-  'no-unsafe-raw-sql': NoOptions;
-  'no-dynamic-raw-query': NoOptions;
-  'no-unsafe-prisma-raw': NoOptions;
-  'no-floating-prisma-promise': NoOptions;
-  'require-where-delete-many': NoOptions;
-  'require-where-update-many': NoOptions;
-  'no-query-in-loop': NoOptions;
-  'no-root-client-in-transaction': NoOptions;
-  'no-unindexed-filter': NoOptions;
-  'unstable-pagination': NoOptions;
-  'warn-cascade-delete': NoOptions;
-  'limit-relation-loading': NoOptions;
-};
-
 type RulesWithOptions = {
-  'max-take': MaxTakeOptions;
-  'no-deep-offset-pagination': NoDeepOffsetPaginationOptions;
-  'no-prisma-client-in-function': NoPrismaClientInFunctionOptions;
-  'no-disconnect-in-request-flow': NoDisconnectInRequestFlowOptions;
+  // Rules with only general options
+  'no-unsafe-raw-sql': RuleOptions;
+  'no-dynamic-raw-query': RuleOptions;
+  'no-unsafe-prisma-raw': RuleOptions;
+  'no-floating-prisma-promise': RuleOptions;
+  'require-where-delete-many': RuleOptions;
+  'require-where-update-many': RuleOptions;
+  'no-query-in-loop': RuleOptions;
+  'no-root-client-in-transaction': RuleOptions;
+  'no-unindexed-filter': RuleOptions;
+  'unstable-pagination': RuleOptions;
+  'warn-cascade-delete': RuleOptions;
+  'limit-relation-loading': RuleOptions;
+  'no-disconnect-in-request-flow': RuleOptions;
+
+  // Rules with additional options
+  'max-take': RuleOptions<MaxTakeOptions>;
+  'no-deep-offset-pagination': RuleOptions<NoDeepOffsetPaginationOptions>;
+  'no-prisma-client-in-function': RuleOptions<NoPrismaClientInFunctionOptions>;
 };
 
-export type OptionsByRuleName = Readonly<RulesWithOptions & RulesWithoutOptions>;
+export type OptionsByRuleName = Readonly<RulesWithOptions>;
 
 export type RegisteredRule<TRuleName extends keyof OptionsByRuleName = keyof OptionsByRuleName> = {
   [Name in TRuleName]: Rule<OptionsByRuleName[Name]> & {

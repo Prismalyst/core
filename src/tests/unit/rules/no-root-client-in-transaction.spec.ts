@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [] };
+
 describe('noRootClientInTransaction', () => {
   it.each([
     { inside: true, transactionType: 'interactive', clientType: 'prisma', expected: true },
@@ -29,7 +31,7 @@ describe('noRootClientInTransaction', () => {
       expression.prismaContext.transactionType = transactionType;
       expression.prismaContext.clientType = clientType;
 
-      const result = noRootClientInTransaction(expression, rule);
+      const result = noRootClientInTransaction(expression, rule, options);
 
       expect(result.isTriggered).toBe(expected);
 
@@ -44,9 +46,35 @@ describe('noRootClientInTransaction', () => {
     expression.prismaContext.isExpressionInsideTransaction = true;
     expression.prismaContext.transactionType = 'interactive';
 
-    const result = noRootClientInTransaction(expression, rule);
+    const result = noRootClientInTransaction(expression, rule, options);
 
     expect(result.isTriggered).toBe(false);
+  });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/scripts/shutdown.ts');
+    expression.prismaContext.isExpressionInsideTransaction = true;
+    expression.prismaContext.transactionType = 'interactive';
+    expression.prismaContext.clientType = 'prisma';
+    const result = noRootClientInTransaction(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression('findMany', 'User', '', '/project/src/users.ts');
+    expression.prismaContext.isExpressionInsideTransaction = true;
+    expression.prismaContext.transactionType = 'interactive';
+    expression.prismaContext.clientType = 'prisma';
+    const result = noRootClientInTransaction(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
   });
 
   it.each([
@@ -58,7 +86,7 @@ describe('noRootClientInTransaction', () => {
     expression.prismaContext.isExpressionInsideTransaction = true;
     expression.prismaContext.transactionType = 'interactive';
 
-    const result = noRootClientInTransaction(expression, customRule);
+    const result = noRootClientInTransaction(expression, customRule, options);
 
     expect(result.isTriggered).toBe(expected);
 

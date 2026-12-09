@@ -1,18 +1,24 @@
 import { PrismaExpression } from '../../types/prisma.types.js';
-import { RuleReturnType, RuleWithoutFunction } from '../../types/rule.eslint.types.js';
+import { RuleOptions, RuleReturnType, RuleWithoutFunction } from '../../types/rule.eslint.types.js';
 
+import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
 import { isObjectEmpty } from '../utils/is-object-empty.js';
 import { isObject } from '../utils/is-object.js';
 
 import { getProperty } from '../../ast/utils/get-property.js';
 
 export function requireWhereUpdateMany(
-  expression: Pick<PrismaExpression, 'node' | 'method' | 'args'>,
+  expression: Pick<PrismaExpression, 'node' | 'filename' | 'method' | 'args'>,
   rule: RuleWithoutFunction,
+  options: RuleOptions,
 ): RuleReturnType {
   const isRuleMethod = rule.methods.includes(expression.method);
 
   if (!isRuleMethod) return { isTriggered: false };
+
+  const isInIgnoredFiles = isExpressionInIgnoredFiles(expression.filename, options.ignoredFiles);
+
+  if (isInIgnoredFiles) return { isTriggered: false };
 
   const firstArg = expression.args[0];
 

@@ -6,7 +6,7 @@ Require a nonempty `where` filter on `updateMany` to help prevent accidental upd
 
 - **Methods:** `updateMany`.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 For an object argument, the rule reports a missing `where`, an explicitly `undefined` `where`, or an
 empty `where` object. A nonempty filter, including one with nested operators, is accepted.

@@ -7,7 +7,7 @@ directly into SQL can allow those values to change the query's structure.
 
 - **Methods:** `$queryRawUnsafe` and `$executeRawUnsafe`.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule checks only the first argument. It reports a parsed template expression containing `${...}`
 and highlights that argument. Static strings and templates without substitutions are allowed by this

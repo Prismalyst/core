@@ -7,7 +7,7 @@ or `$executeRaw`.
 
 - **Methods:** `$queryRawUnsafe` and `$executeRawUnsafe`.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 Every matching call is reported, regardless of its SQL text or arguments. This includes static SQL
 and calls that pass parameters separately. The rule highlights the whole call.

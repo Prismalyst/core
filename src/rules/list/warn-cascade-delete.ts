@@ -6,10 +6,12 @@ import {
   RuleWithoutFunction,
 } from '../../types/rule.eslint.types.js';
 
+import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
+
 export function warnCascadeDelete(
-  expression: Pick<PrismaExpression, 'node' | 'method' | 'prismaContext'>,
+  expression: Pick<PrismaExpression, 'node' | 'filename' | 'method' | 'prismaContext'>,
   rule: RuleWithoutFunction,
-  _options: RuleOptions<Record<PropertyKey, never>>,
+  options: RuleOptions,
   dmmf?: DMMFType,
 ): RuleReturnType {
   if (!dmmf) return { isTriggered: false };
@@ -17,6 +19,10 @@ export function warnCascadeDelete(
   const isRuleMethod = rule.methods.includes(expression.method);
 
   if (!isRuleMethod) return { isTriggered: false };
+
+  const isInIgnoredFiles = isExpressionInIgnoredFiles(expression.filename, options.ignoredFiles);
+
+  if (isInIgnoredFiles) return { isTriggered: false };
 
   const model = expression.prismaContext.model;
 

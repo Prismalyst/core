@@ -1,6 +1,8 @@
 import { PrismaExpression } from '../../types/prisma.types.js';
 import { RuleOptions, RuleReturnType, RuleWithoutFunction } from '../../types/rule.eslint.types.js';
 
+import { isExpressionInIgnoredFiles } from '../utils/is-expression-in-ignored-files.js';
+
 import { getProperty } from '../../ast/utils/get-property.js';
 
 export interface MaxTakeOptions {
@@ -8,13 +10,17 @@ export interface MaxTakeOptions {
 }
 
 export function maxTake(
-  expression: Pick<PrismaExpression, 'node' | 'method' | 'args'>,
+  expression: Pick<PrismaExpression, 'node' | 'filename' | 'method' | 'args'>,
   rule: RuleWithoutFunction,
   options: RuleOptions<MaxTakeOptions>,
 ): RuleReturnType {
   const isRuleMethod = rule.methods.includes(expression.method);
 
   if (!isRuleMethod) return { isTriggered: false };
+
+  const isInIgnoredFiles = isExpressionInIgnoredFiles(expression.filename, options.ignoredFiles);
+
+  if (isInIgnoredFiles) return { isTriggered: false };
 
   const firstArg = expression.args[0];
 

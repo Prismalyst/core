@@ -1,5 +1,10 @@
-// TODO: add regexp ignoredFiles (like "./src/**/*.{ts,tsx}", "./prisma/**/*.{ts,tsx}" and etc.)
+import { minimatch } from 'minimatch';
+import path from 'node:path';
 
 export function isExpressionInIgnoredFiles(filename: string, ignoredFiles: string[]) {
-  return ignoredFiles.some((ignoredFile) => filename.includes(ignoredFile));
+  const normalizedFilename = path.posix.normalize(filename.replaceAll('\\', '/'));
+
+  return ignoredFiles.some((pattern) =>
+    minimatch(normalizedFilename, pattern, { matchBase: true }),
+  );
 }

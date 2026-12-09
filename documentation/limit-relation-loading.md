@@ -7,7 +7,7 @@ limit bounds parent records, but does not bound how many related records are loa
 
 - **Methods:** [CRUD methods](../README.md#core-behavior).
 - **Requires schema:** Yes.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule follows object-valued `include` and `select` selections using model relation metadata. For
 each list relation selected with `true` or an options object, it requires a `take` whose parsed value

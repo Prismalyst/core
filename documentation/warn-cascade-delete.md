@@ -7,7 +7,7 @@ relation. A targeted delete can also remove dependent records.
 
 - **Methods:** `delete` and `deleteMany`.
 - **Requires schema:** Yes.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 The rule first requires a known target model. It then searches all models for an object relation
 field that points to that target, declares `relationOnDelete: 'Cascade'`, and owns at least one foreign

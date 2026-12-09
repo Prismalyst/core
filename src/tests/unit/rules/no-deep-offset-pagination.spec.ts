@@ -13,6 +13,8 @@ const rule: RuleWithoutFunction = {
   requireSchema: false,
 };
 
+const options = { ignoredFiles: [], min: -1000, max: 1000 };
+
 describe('noDeepOffsetPagination', () => {
   it.each([
     { skip: -1001, min: -1000, max: 1000, expected: true },
@@ -31,7 +33,7 @@ describe('noDeepOffsetPagination', () => {
     'returns isTriggered=$expected for skip=$skip with min=$min and max=$max',
     ({ skip, min, max, expected }) => {
       const expression = createExpression('findMany', 'User', `{ skip: ${skip} }`);
-      const result = noDeepOffsetPagination(expression, rule, { min, max });
+      const result = noDeepOffsetPagination(expression, rule, { ...options, min, max });
 
       expect(result.isTriggered).toBe(expected);
 
@@ -43,16 +45,46 @@ describe('noDeepOffsetPagination', () => {
 
   it('ignores methods outside the rule even when skip exceeds the maximum', () => {
     const expression = createExpression('findFirst', 'User', '{ skip: 1001 }');
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores methods outside the rule when arguments are missing', () => {
     const expression = createExpression('count', 'User', '');
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
+  });
+
+  it('does not trigger when the expression filename matches ignoredFiles', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ skip: 1001 }',
+      '/project/scripts/shutdown.ts',
+    );
+    const result = noDeepOffsetPagination(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(false);
+  });
+
+  it('triggers when ignoredFiles does not match the expression filename', () => {
+    const expression = createExpression(
+      'findMany',
+      'User',
+      '{ skip: 1001 }',
+      '/project/src/users.ts',
+    );
+    const result = noDeepOffsetPagination(expression, rule, {
+      ...options,
+      ignoredFiles: ['**/scripts/shutdown.ts'],
+    });
+
+    expect(result.isTriggered).toBe(true);
   });
 
   it.each([
@@ -61,7 +93,7 @@ describe('noDeepOffsetPagination', () => {
   ])('returns isTriggered=$expected for the custom method $method', ({ method, expected }) => {
     const customRule = { ...rule, methods: ['findFirst'] };
     const expression = createExpression(method, 'User', '{ skip: 1001 }');
-    const result = noDeepOffsetPagination(expression, customRule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, customRule, { ...options });
 
     expect(result.isTriggered).toBe(expected);
 
@@ -72,14 +104,14 @@ describe('noDeepOffsetPagination', () => {
 
   it('allows a query without arguments', () => {
     const expression = createExpression('findMany', 'User', '');
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('allows an explicitly undefined query argument', () => {
     const expression = createExpression('findMany', 'User', 'undefined');
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
@@ -90,14 +122,14 @@ describe('noDeepOffsetPagination', () => {
     { name: 'an explicitly undefined skip', argument: '{ skip: undefined }' },
   ])('allows a query with $name', ({ argument }) => {
     const expression = createExpression('findMany', 'User', argument);
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });
 
   it('ignores a non-number skip value', () => {
     const expression = createExpression('findMany', 'User', '{ skip: {} }');
-    const result = noDeepOffsetPagination(expression, rule, { min: -1000, max: 1000 });
+    const result = noDeepOffsetPagination(expression, rule, { ...options });
 
     expect(result.isTriggered).toBe(false);
   });

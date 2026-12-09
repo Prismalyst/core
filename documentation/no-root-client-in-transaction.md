@@ -8,7 +8,7 @@ query inside the callback may execute outside that transaction.
 - **Methods:** [All registered Prisma methods](../README.md#core-behavior), except the SQL helpers `raw`,
   `sql`, `join`, and `empty`.
 - **Requires schema:** No.
-- **Options:** None.
+- **Rule-specific options:** None. Every rule also requires [`ignoredFiles`](../README.md#common-rule-options).
 
 A call is reported only when its context says it is inside an interactive transaction and its
 receiver is identified as a root Prisma client. Transaction-client calls, unknown client types, and
